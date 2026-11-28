@@ -202,6 +202,32 @@ impl EdgePulseState {
         self.recalculate_visible_price_range();
     }
 
+    /// Sincroniza el estado exacto del viewport (sin recalcular ni recortar rango de velas)
+    /// para proyección/culling de overlays 100% alineada al píxel con pan/zoom manual.
+    pub fn set_viewport_state(
+        &mut self,
+        bar_spacing: f64,
+        scroll_offset: f64,
+        min_price: f64,
+        max_price: f64,
+        log_scale: bool,
+    ) {
+        if bar_spacing.is_finite() && bar_spacing > 0.0 {
+            self.viewport.bar_spacing = bar_spacing.clamp(
+                self.viewport.min_bar_spacing,
+                self.viewport.max_bar_spacing,
+            );
+        }
+        if scroll_offset.is_finite() {
+            self.viewport.scroll_offset = scroll_offset;
+        }
+        if min_price.is_finite() && max_price.is_finite() && max_price > min_price {
+            self.viewport.visible_min_price = min_price;
+            self.viewport.visible_max_price = max_price;
+        }
+        self.viewport.log_scale = log_scale;
+    }
+
     pub fn get_visible_logical_range(&self) -> LogicalRange {
         let (_, _, raw_start, raw_end) =
             scale::visible_index_range(&self.viewport, self.candles.len());

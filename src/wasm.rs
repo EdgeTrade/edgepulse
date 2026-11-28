@@ -78,6 +78,18 @@ impl EdgePulseCore {
         self.state.set_visible_time_range(from, to);
     }
 
+    pub fn set_viewport_state(
+        &mut self,
+        bar_spacing: f64,
+        scroll_offset: f64,
+        min_price: f64,
+        max_price: f64,
+        log_scale: bool,
+    ) {
+        self.state
+            .set_viewport_state(bar_spacing, scroll_offset, min_price, max_price, log_scale);
+    }
+
     pub fn get_visible_time_range(&self) -> JsValue {
         match self.state.get_visible_time_range() {
             Some(r) => serde_wasm_bindgen::to_value(&r).unwrap_or(JsValue::NULL),

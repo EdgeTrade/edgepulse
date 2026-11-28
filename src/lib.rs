@@ -212,4 +212,17 @@ mod tests {
         assert_eq!(proj.plots.len(), 1);
         assert!(proj.plots[0].points.len() < 200, "LOD should decimate dense points");
     }
+
+    #[test]
+    fn set_viewport_state_syncs_exact_bounds_without_drift() {
+        let mut state = EdgePulseState::new();
+        state.resize(900.0, 500.0);
+        state.set_data_flat(&sample_flat_candles(80, 100.0));
+        state.set_viewport_state(12.5, 4.0, 80.0, 140.0, true);
+        assert!((state.viewport.bar_spacing - 12.5).abs() < 1e-9);
+        assert!((state.viewport.scroll_offset - 4.0).abs() < 1e-9);
+        assert!((state.viewport.visible_min_price - 80.0).abs() < 1e-9);
+        assert!((state.viewport.visible_max_price - 140.0).abs() < 1e-9);
+        assert!(state.viewport.log_scale);
+    }
 }
