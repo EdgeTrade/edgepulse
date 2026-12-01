@@ -25,6 +25,8 @@ pub struct ProjectedPlot {
     pub style: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pane: Option<String>,
+    #[serde(rename = "groupId", skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
     pub points: Vec<ProjectedPlotPoint>,
 }
 
@@ -90,7 +92,7 @@ pub fn project_overlays(state: &EdgePulseState) -> ProjectedOverlays {
     // 1. Plots con culling horizontal + decimación LOD en zoom lejano (bar_spacing < 2.0)
     let use_lod = vp.bar_spacing < 2.0;
     for plot in &overlays.plots {
-        let is_bottom_pane = plot.pane.as_deref() == Some("bottom");
+        let is_subpane = matches!(plot.pane.as_deref(), Some("bottom") | Some("top"));
         let mut points = Vec::new();
         let mut pending_gap = true;
         let mut last_kept_x: Option<f64> = None;
@@ -106,7 +108,7 @@ pub fn project_overlays(state: &EdgePulseState) -> ProjectedOverlays {
                 last_kept_x = None;
                 continue;
             };
-            let y = if is_bottom_pane { val } else { scale::price_to_y(vp, val) };
+            let y = if is_subpane { val } else { scale::price_to_y(vp, val) };
             if !x.is_finite() || !y.is_finite() {
                 pending_gap = true;
                 last_kept_x = None;
@@ -131,7 +133,7 @@ pub fn project_overlays(state: &EdgePulseState) -> ProjectedOverlays {
                 x,
                 y,
                 gap: pending_gap,
-                value: if is_bottom_pane { Some(val) } else { None },
+                value: if is_subpane { Some(val) } else { None },
             });
             last_kept_x = Some(x);
             pending_gap = false;
@@ -144,6 +146,7 @@ pub fn project_overlays(state: &EdgePulseState) -> ProjectedOverlays {
                 line_width: plot.line_width.unwrap_or(1.8),
                 style: plot.style.clone(),
                 pane: plot.pane.clone(),
+                group_id: plot.group_id.clone(),
                 points,
             });
         }

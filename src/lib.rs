@@ -200,6 +200,7 @@ mod tests {
                 line_width: Some(1.5),
                 style: None,
                 pane: None,
+                group_id: None,
                 data,
             }],
             hlines: vec![],
@@ -224,5 +225,44 @@ mod tests {
         assert!((state.viewport.visible_min_price - 80.0).abs() < 1e-9);
         assert!((state.viewport.visible_max_price - 140.0).abs() < 1e-9);
         assert!(state.viewport.log_scale);
+    }
+
+    #[test]
+    fn preserves_group_id_and_top_subpane_values() {
+        let mut state = EdgePulseState::new();
+        state.resize(900.0, 500.0);
+        state.set_data_flat(&sample_flat_candles(60, 50_000.0));
+
+        let data: Vec<PlotPoint> = state
+            .candles
+            .iter()
+            .enumerate()
+            .map(|(i, c)| PlotPoint {
+                time: c.time,
+                value: Some(30.0 + (i as f64) * 0.5),
+            })
+            .collect();
+        state.set_overlays(Some(RenderOutput {
+            plots: vec![PlotSeries {
+                id: "rsi_1".to_string(),
+                title: "RSI".to_string(),
+                color: "#06b6d4".to_string(),
+                line_width: Some(1.8),
+                style: None,
+                pane: Some("top".to_string()),
+                group_id: Some("builtin:rsi-14".to_string()),
+                data,
+            }],
+            hlines: vec![],
+            boxes: vec![],
+            markers: vec![],
+            logs: vec![],
+            error: None,
+        }));
+        let proj = overlays::project_overlays(&state);
+        assert_eq!(proj.plots.len(), 1);
+        assert_eq!(proj.plots[0].group_id.as_deref(), Some("builtin:rsi-14"));
+        assert_eq!(proj.plots[0].pane.as_deref(), Some("top"));
+        assert!(proj.plots[0].points.last().and_then(|p| p.value).is_some());
     }
 }

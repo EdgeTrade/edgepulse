@@ -64,6 +64,8 @@ pub struct PlotSeries {
     pub style: Option<String>,
     #[serde(default)]
     pub pane: Option<String>,
+    #[serde(rename = "groupId", default, skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
     pub data: Vec<PlotPoint>,
 }
 
