@@ -7,22 +7,22 @@ use crate::model::RenderOutput;
 use crate::scale;
 
 #[wasm_bindgen]
-pub struct EdgePulseCore {
+pub struct XobyPulseCore {
     state: EdgePulseState,
     ctx: Option<CanvasRenderingContext2d>,
 }
 
 #[wasm_bindgen]
-impl EdgePulseCore {
+impl XobyPulseCore {
     #[wasm_bindgen(constructor)]
-    pub fn new(canvas: Option<HtmlCanvasElement>) -> Result<EdgePulseCore, JsValue> {
+    pub fn new(canvas: Option<HtmlCanvasElement>) -> Result<XobyPulseCore, JsValue> {
         let ctx = match canvas {
             Some(c) => c
                 .get_context("2d")?
                 .and_then(|o| o.dyn_into::<CanvasRenderingContext2d>().ok()),
             None => None,
         };
-        Ok(EdgePulseCore {
+        Ok(XobyPulseCore {
             state: EdgePulseState::new(),
             ctx,
         })

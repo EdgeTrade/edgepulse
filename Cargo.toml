@@ -1,8 +1,8 @@
 [package]
-name = "edge-pulse-core"
+name = "xoby-pulse-core"
 version = "0.1.0"
 edition = "2021"
-description = "Motor gráfico financiero Rust/Wasm para EdgeTrade (ChartEnginePort)"
+description = "Motor gráfico financiero Rust/Wasm para ByteXoChart (ChartEnginePort)"
 license = "MIT"
 
 [lib]
