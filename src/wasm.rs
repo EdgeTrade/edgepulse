@@ -168,7 +168,7 @@ impl EdgePulseCore {
             return;
         }
         let (start, end, _, _) = scale::visible_index_range(vp, n);
-        let candle_w = (vp.bar_spacing * 0.72).floor().max(1.0);
+        let candle_w = (vp.bar_spacing * 0.82).round().max(1.25).min((vp.bar_spacing - 0.5).max(1.25));
 
         // Volumen
         if self.state.indicators.volume && !self.state.volume.is_empty() {
