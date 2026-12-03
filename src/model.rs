@@ -147,8 +147,8 @@ impl Default for Viewport {
         Self {
             width: 800.0,
             height: 500.0,
-            price_scale_width: 72.0,
-            time_scale_height: 26.0,
+            price_scale_width: 80.0,
+            time_scale_height: 28.0,
             bar_spacing: 9.0,
             min_bar_spacing: 0.5,
             max_bar_spacing: 65.0,
